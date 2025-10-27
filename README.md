@@ -1,105 +1,117 @@
-# 🧭 Jogo Batalha Naval — Vetores e Matrizes em C
+# ⚓ Batalha Naval — Vetores e Matrizes em C
 
-Este projeto implementa uma versão simplificada do jogo **Batalha Naval**, utilizando **vetores** e **matrizes** para representar o tabuleiro e os navios.  
-O objetivo principal é demonstrar o uso de **estruturas de dados** fundamentais na linguagem C.
+Este projeto apresenta uma implementação didática do jogo **Batalha Naval**, desenvolvida em linguagem **C**, com foco no uso de **vetores e matrizes** para representar o tabuleiro e os navios.  
+O código é ideal para estudantes que desejam compreender o funcionamento de estruturas de dados bidimensionais e a manipulação de posições em um tabuleiro.
 
-## 🧩 Estrutura do Código
+## 🧩 Estrutura Geral do Programa
 
-O programa é composto por um único arquivo `jogo-batalha-naval.c` que contém a função `main()` responsável por toda a lógica.
+O programa consiste em um único arquivo `jogo-batalha-naval.c` e é organizado em seções:
 
-### 🔹 Declaração dos Vetores e Matrizes
+1. Declaração dos vetores e matrizes.
+2. Inicialização e verificação de posições.
+3. Inserção dos navios (horizontal, vertical e diagonais).
+4. Impressão visual do tabuleiro.
+
+## 🔹 Estruturas de Dados Utilizadas
+
+### Tabuleiro
 
 ```c
-char columns[10] = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'};
-int rows[10] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+char columns[10] = {'A','B','C','D','E','F','G','H','I','J'};
+int rows[10] = {1,2,3,4,5,6,7,8,9,10};
 unsigned short int board[10][10] = {0};
 ```
 
-- **`columns`** e **`rows`** são **vetores unidimensionais** que armazenam os rótulos das colunas (A–J) e linhas (1–10) do tabuleiro.
-- **`board`** é uma **matriz bidimensional (10x10)** que representa o tabuleiro do jogo, onde cada posição armazena:
+- **`columns`** e **`rows`** são vetores que guardam os rótulos do tabuleiro.
+- **`board`** é uma **matriz 10x10** que representa o campo de batalha:
   - `0` → posição vazia
-  - `3` → parte de um navio
+  - `3` → célula ocupada por parte de um navio
 
-## ⚓ Representação dos Navios
+## 🚢 Declaração dos Navios
 
-Dois tipos de navios são criados:
+Quatro navios de três posições são definidos:
 
 ```c
-unsigned short int horizontalBattleship[3] = {3, 3, 3};
-unsigned short int verticalBattleship[3] = {3, 3, 3};
+unsigned short int
+  horizontalBattleship[3] = {3,3,3},
+  verticalBattleship[3] = {3,3,3},
+  diagonalBattleship1[3] = {3,3,3},
+  diagonalBattleship2[3] = {3,3,3};
 ```
 
-- Cada vetor representa um **navio de três partes**.
-- O valor `3` é apenas simbólico — representa uma célula ocupada por parte do navio.
+Cada vetor representa um navio, e o valor `3` simboliza uma célula ocupada.  
+A diferença entre eles está apenas na **direção em que são posicionados**.
 
-As posições iniciais são definidas por vetores de 2 elementos:
+## 🎯 Posicionamento dos Navios
+
+Cada tipo de navio tem um vetor de coordenadas que define sua posição inicial:
 
 ```c
-unsigned short int startingPositionHorizontalBattleship[2] = {1, 1};
-unsigned short int startingPositionVerticalBattleship[2] = {1, 1};
+unsigned short int startingPositionHorizontalBattleship[2] = {2, 5};
+unsigned short int startingPositionVerticalBattleship[2] = {6, 9};
+unsigned short int startingPositionDiagonalBattleship1[2] = {6, 0};
+unsigned short int startingPositionDiagonalBattleship2[2] = {9, 8};
 ```
 
-Esses vetores armazenam as coordenadas de início dos navios (linha e coluna).
+Antes de posicionar cada navio, o código faz **verificações de validade e sobreposição**.  
+Se houver conflito entre navios, uma mensagem de erro é exibida e o programa repete o processo.
 
-## 🧮 Posicionamento dos Navios
+### 🧱 Navio Horizontal
 
-### 1. Navio Horizontal
-
-O código define e valida a posição inicial:
-
-```c
-do {
-  if (startingPositionHorizontalBattleship[0] > 9 || startingPositionHorizontalBattleship[1] > 7)
-    printf("Posição Invalida!\n");
-
-  startingPositionHorizontalBattleship[0] = 2;
-  startingPositionHorizontalBattleship[1] = 5;
-
-} while (startingPositionHorizontalBattleship[0] > 9 || startingPositionHorizontalBattleship[1] > 7);
-```
-
-Depois, o navio é colocado no tabuleiro com um **loop for**:
+Posicionado da esquerda para a direita na mesma linha:
 
 ```c
-for (int j = startingPositionHorizontalBattleship[1];
-     j < (startingPositionHorizontalBattleship[1] + 3); j++) {
-  board[startingPositionHorizontalBattleship[0]][j] = horizontalBattleship[0];
+for (int j = startCol; j < (startCol + 3); j++) {
+  board[startRow][j] = horizontalBattleship[0];
 }
 ```
 
-👉 Aqui vemos o **uso combinado de vetores e matrizes**:
+### 🧱 Navio Vertical
 
-- O vetor `horizontalBattleship` fornece o valor (`3`)
-- A matriz `board` recebe esse valor em três posições consecutivas (navio horizontal).
-
----
-
-### 2. Navio Vertical
-
-O processo é semelhante, com verificação de sobreposição:
+Posicionado de cima para baixo na mesma coluna:
 
 ```c
-for (int j = startingPositionVerticalBattleship[0];
-     j < (startingPositionVerticalBattleship[0] + 3); j++) {
-  if (board[j][startingPositionVerticalBattleship[1]] != 0) {
-    shipsOverlap = 1;
-    break;
-  }
+for (int i = startRow; i < (startRow + 3); i++) {
+  board[i][startCol] = verticalBattleship[0];
 }
 ```
 
-E o posicionamento:
+### 🧱 Navio Diagonal ↘ (Diagonal 1)
+
+Colocado da parte superior esquerda para a inferior direita:
 
 ```c
-for (int j = startingPositionVerticalBattleship[0];
-     j < (startingPositionVerticalBattleship[0] + 3); j++) {
-  board[j][startingPositionVerticalBattleship[1]] = verticalBattleship[0];
+int r = startRow, c = startCol;
+for (int k = 0; k < 3; k++) {
+  board[r][c] = diagonalBattleship1[0];
+  r++; c++;
 }
 ```
+
+### 🧱 Navio Diagonal ↖ (Diagonal 2)
+
+Posicionado da parte inferior direita para a superior esquerda:
+
+```c
+int r = startRow, c = startCol;
+for (int k = 0; k < 3; k++) {
+  board[r][c] = diagonalBattleship2[0];
+  r--; c--;
+}
+```
+
+## 🧠 Lógica de Validação
+
+Cada bloco de posicionamento é envolvido por um `do...while` que garante:
+
+- Que o navio não ultrapasse os limites do tabuleiro.
+- Que não haja **sobreposição** entre navios (verificado lendo os valores atuais da matriz `board`).
+
+Essa abordagem é essencial para garantir a integridade dos dados dentro de uma matriz e evitar erros de lógica ou acesso inválido à memória.
 
 ## 🖥️ Impressão do Tabuleiro
 
-Por fim, o programa exibe o tabuleiro completo:
+Após o posicionamento de todos os navios, o programa imprime o tabuleiro completo:
 
 ```c
 printf(" TABULEIRO BATALHA NAVAL\n");
@@ -116,26 +128,19 @@ for (int i = 0; i < 10; i++) {
 }
 ```
 
-A saída mostra as **colunas (A–J)** e **linhas (1–10)** com os valores da matriz representando o estado do tabuleiro.
+O resultado é uma representação numérica do tabuleiro com as posições ocupadas pelos navios marcadas pelo número `3`.
 
-## 🧠 Conceitos Didáticos
+## 🧰 Conceitos Envolvidos
 
-### Vetores
-
-Um vetor é uma lista linear de elementos de mesmo tipo.  
-No programa, os vetores são usados para:
-
-- Guardar rótulos (`columns`, `rows`);
-- Representar navios (`horizontalBattleship`, `verticalBattleship`);
-- Armazenar coordenadas (`startingPositionHorizontalBattleship`, `startingPositionVerticalBattleship`).
-
-### Matrizes
-
-Uma matriz é um conjunto de vetores, formando uma estrutura bidimensional (linhas e colunas).  
-Aqui, `board[10][10]` representa visualmente o tabuleiro do jogo.
+- **Vetores:** usados para rótulos, navios e coordenadas.
+- **Matrizes:** usadas para representar o espaço bidimensional do jogo.
+- **Loops aninhados:** essenciais para percorrer linhas e colunas.
+- **Validação lógica:** impede sobreposição e limites incorretos.
+- **Controle de fluxo (`do...while`):** garante que condições inválidas sejam reavaliadas.
 
 ---
 
-**Autor:** Bruno — Estudante de Análise e Desenvolvimento de Sistemas
+**Autor:** Bruno  
+**Curso:** Análise e Desenvolvimento de Sistemas  
 **Linguagem:** C  
-**Tópicos:** Vetores, Matrizes, Estruturas de Repetição, Validação de Dados
+**Tópicos:** Vetores, Matrizes, Estruturas de Repetição, Validação, Lógica de Programação
